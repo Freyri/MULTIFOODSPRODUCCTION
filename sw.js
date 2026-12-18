@@ -2,11 +2,11 @@
    Guarda la página y sus recursos para que la app abra rápido y también sin internet
    (los datos en vivo siguen llegando por MQTT, que este archivo no toca).
    Si publica una versión nueva de la página, cambie el número de CACHE. */
-const CACHE = "multifoods-monitor-v3";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+const CACHE = "multifoods-monitor-v4";
+const BASE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(BASE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));   // si falta algún archivo, no se cae la instalación
 });
 
 self.addEventListener("activate", e => {
